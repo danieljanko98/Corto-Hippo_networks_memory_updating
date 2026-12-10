@@ -25,7 +25,6 @@ python3 used_code/Behaviour/clean_behavior.py      # reads MEGA/behavior, writes
 ## Running it
 
 ```bash
-cd /data/projects/mega/code/slurm
 bash submit_all.sh                    # the whole pipeline
 bash submit_all.sh --from connectivity   # one step and everything after it
 bash submit_all.sh --only plots,summary  # just these steps
@@ -39,7 +38,6 @@ bash submit_all.sh --dry-run          # show the sbatch calls, submit nothing
 To run a single step in MATLAB:
 
 ```matlab
-addpath(genpath('/data/projects/mega/code'))
 run_step('list')                  % steps in order
 run_step('glm_univariate', 3)     % participant 3 of participants.tsv
 run_step('glm_univariate', 'xq51')
@@ -101,34 +99,3 @@ Shared code:
 - `Behaviour/compare_trials_with_old_tsv.m`: one-off check of the new tables against the old inputs.
 - `Behaviour/load_output_tsv.m`: the old reader for the transposed event TSVs, kept only for that check.
 - `utils/mega_subjects.m`, `mega_subject_report.m`, `mega_folder_tag.m`: subject list, subject reports and mask-folder names.
-
-## What changed from the hand-run version (2026-12-03)
-
-The original folder is in `../used_code_backup_before_refactor_2026-12-03.tar.gz`.
-
-- **Settings moved into the settings files.** The scripts no longer contain:
-  - fixed SPM or TDT paths;
-  - hand-edited folders (`normalise_contrasts` was fixed to `swap_events`, `warp_masks_to_native` had its output folder fixed);
-  - commented-out alternatives;
-  - default mask sets (`Train_dlPFC`, `UpdateClusters`).
-- **Launchers replaced.** The old per-script `.slurm` and `.sh` files are in `../code/_replaced_launchers/`. `slurm/run_step.slurm` and `submit_all.sh` replace them.
-- **Preprocessing paths.** Preprocessing now reads `rawdata/` and writes `derivatives/preprocessing/` directly, so files no longer need moving by hand.
-- **Segmentation.** It now has its own script (`segment_t1w.m`). The old `normalise_dartel.m`, which also normalised the functional images, is back in `../code/Preprocessing/`.
-- **First-level output folder.** Parametric and selection-time models now write to `firstlevelIndividual/`, which is where the group scripts read them.
-- **Selection-time group analysis.** `glm_secondlevel_pm_seltime` now uses the group GM mask, writes to `secondlevelFinal/` and writes the [−1] contrast as well.
-- **Subfield masks.**
-  - Read from `derivatives/subfield_masks/<sub>`, which `extract_subfields` writes, instead of `rawdata/<sub>/anat/rois`.
-  - The QC image `rT2_<sub>.nii` now goes to `rois_coreg_qc/`, so it is no longer picked up as an ROI.
-- **Decoding ROIs.** `roi_decoding_permutation` finds its masks in `rois_coreg/` directly. It no longer depends on the RSA script `rsa_content_similarity.m`; `resolve_roi_spec.m` is back in `../code/Connectivity/`.
-- **Connectivity.**
-  - New `prefixRoiNames` option: cluster masks from different contrasts get distinct names.
-  - New `roiExclude` option: BA35/BA36 are left out.
-  - Output goes to `derivatives/betaseries_connectivity/`.
-- **Distance coding.** Adds the model in the Methods, `beta ~ distance + update type` (per-participant OLS and a mixed model), as sheet `DistanceRowModel`.
-- **Pair figures.** Auto mode (pairs passing FDR) or list mode (CSV). Values are read from the main analysis.
-- **Re-runs.** With `overwrite = true`, earlier masks and cluster tables are moved to a `_previous_<time>` subfolder rather than deleted.
-- **Behavioural input.** Every script now reads the cleaned trial table (`load_trials.m`) instead of the transposed event TSVs in `rawdata/<sub>/func/` or the raw files in `rawdata/behavior/`.
-  - Columns are read by name, so the old ambiguity about TSV row 9 (selection time, but loaded as `steps`) is gone. `trialInfo.steps` is now the real step count; selection time is `trialInfo.selection_time`, and `plot_pmod_roi_slopes` uses it.
-  - Category order now follows `type` in `participants.tsv` (the old reader assumed Animals = runs 1–3 for everyone).
-  - The swap labels are in the table, so the `swap_labels` step is gone. `label_swap_baseline_trials.m` and `add_swap_labels.m` are in `../code/_replaced_launchers/MVPA/`.
-  - Grid distance and same/different row come from the table, so `run_tail_distance_modulation` no longer reads the behavioural files.
