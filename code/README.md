@@ -1,28 +1,7 @@
 # MEGA analysis code
 
-This folder holds the code for every analysis in the Methods (`../Methods.txt`). It runs end to end from one command, and no script needs editing.
-On the cluster this folder lives at `/data/projects/mega/code`.
+This folder holds the code for every analysis in the Methods. It runs end to end from one command, and no script needs editing other than the folder paths.
 
-## Behavioural data: clean it locally first
-
-All analyses read their behavioural information from one cleaned table per participant, `derivatives/trials/<sub>/<sub>_trials.tsv`. Make these tables on your own computer before uploading:
-
-```bash
-python3 used_code/Behaviour/clean_behavior.py      # reads MEGA/behavior, writes MEGA/trials
-```
-
-- Only the Python standard library is needed. The raw files are never changed.
-- Other locations: `--in <behaviour folder> --out <output folder>`; one participant: `--subjects on70`.
-- Check `trials/cleaning_summary.tsv` and `trials/cleaning_issues.tsv`.
-- Copy the whole output folder to `/data/projects/mega/derivatives/trials/`.
-- `trials/trials.json` explains every column.
-
-**Once, before the first rerun on the cluster:** run `compare_trials_with_old_tsv('/data/projects/mega')` in MATLAB.
-- It compares the new tables with the old event TSVs and the old swap labels.
-- Run it before `trial_info`, because that step overwrites the old `trial_info.mat`.
-- The report goes to `derivatives/trials_check/summary.txt`.
-
-## Running it
 
 ```bash
 bash submit_all.sh                    # the whole pipeline
